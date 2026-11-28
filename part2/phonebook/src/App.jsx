@@ -1,6 +1,5 @@
-import axios from 'axios'
 import { useEffect, useState } from 'react'
-import { getPersons, addPerson } from './services/persons'
+import { getPersons, addPerson, deletePerson } from './services/persons'
 import Filter from './Filter'
 import PersonForm from './PersonForm'
 import Persons from './Persons'
@@ -56,6 +55,16 @@ const App = () => {
       })
   }
 
+  const handleDeletePerson = (personId) => {
+    const { name } = persons.find((person) => person.id === personId)
+    if (confirm(`Delete ${name}?`)) {
+      deletePerson(personId)
+        .then(() => {
+          setPersons(persons.filter((person) => person.id !== personId))
+        })
+    }
+  }
+
   return (
     <div>
       <h2>Phonebook</h2>
@@ -69,7 +78,7 @@ const App = () => {
         onNumberChange={handleNumberChange}
       />
       <h2>Numbers</h2>
-      <Persons persons={filteredPersons} />
+      <Persons persons={filteredPersons} onDeleteClick={handleDeletePerson} />
     </div>
   )
 }

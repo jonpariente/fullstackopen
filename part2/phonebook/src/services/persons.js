@@ -10,8 +10,14 @@ const getPersons = () => {
 
 const addPerson = (person) => {
   return axios
-    .post('http://localhost:3001/persons', person)
+    .post(url, person)
     .then((response) => response.data)
 }
 
-export { getPersons, addPerson }
+const deletePerson = (personId) => {
+  return axios
+    .delete(`${url}/${personId}`, {})
+    .then((response) => response.data)
+}
+
+export { getPersons, addPerson, deletePerson }
