@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
-import { getPersons, addPerson, deletePerson } from './services/persons'
+
+import personService from './services/persons'
+
 import Filter from './Filter'
 import PersonForm from './PersonForm'
 import Persons from './Persons'
@@ -11,10 +13,9 @@ const App = () => {
   const [newNumber, setNewNumber] = useState('')
 
   useEffect(() => {
-    getPersons()
-      .then((persons) => {
-        setPersons(persons)
-      })
+    personService
+      .getPersons()
+      .then((persons) => setPersons(persons))
   }, [])
   
   const filteredPersons = persons.filter((person) => 
@@ -33,21 +34,42 @@ const App = () => {
     setNewNumber(event.target.value)
   }
   
-  const handleAddPerson = (event) => {
+  const handleSubmitPerson = (event) => {
     event.preventDefault()
 
-    if (persons.some((person) => person.name === newName)) {
-      alert(`${newName} already added to the phonebook`)
+    const existingPerson = persons.find((person) => person.name.toLowerCase() === newName.toLowerCase())
+    if (existingPerson) {
+      if (confirm(`${existingPerson.name} already added to the phonebook, replace the old number with a new one?`)) {
+        const updatedPerson = {
+          ...existingPerson,
+          number: newNumber
+        }
+
+        personService
+          .updatePerson(updatedPerson)
+          .then((updatedPerson) => {
+            setPersons(prevPersons => {
+              return prevPersons.map((person) => {
+                return person.id === updatedPerson.id
+                  ? updatedPerson
+                  : person
+              })
+            })
+            setNewName('')
+            setNewNumber('')
+          })
+      }
+
       return
     }
 
     const newPerson = { 
       name: newName,
       number: newNumber,
-      id: persons.length + 1
     }
 
-    addPerson(newPerson)
+    personService
+      .createPerson(newPerson)
       .then((person) => {
         setPersons(persons.concat(person))
         setNewName('')
@@ -56,9 +78,12 @@ const App = () => {
   }
 
   const handleDeletePerson = (personId) => {
-    const { name } = persons.find((person) => person.id === personId)
-    if (confirm(`Delete ${name}?`)) {
-      deletePerson(personId)
+    const personToDelete = persons.find((person) => person.id === personId)
+    if (!personToDelete) return
+
+    if (confirm(`Delete ${personToDelete.name}?`)) {
+      personService
+        .deletePerson(personId)
         .then(() => {
           setPersons(persons.filter((person) => person.id !== personId))
         })
@@ -73,7 +98,7 @@ const App = () => {
       <PersonForm
         name={newName}
         number={newNumber}
-        onSubmit={handleAddPerson}
+        onSubmit={handleSubmitPerson}
         onNameChange={handleNameChange}
         onNumberChange={handleNumberChange}
       />

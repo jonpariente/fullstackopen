@@ -1,23 +1,27 @@
 import axios from 'axios'
 
-const url = 'http://localhost:3001/persons'
+const baseUrl = 'http://localhost:3001/persons'
 
 const getPersons = () => {
   return axios
-    .get(url)
+    .get(baseUrl)
     .then((response) => response.data)
 }
 
-const addPerson = (person) => {
+const createPerson = (person) => {
   return axios
-    .post(url, person)
+    .post(baseUrl, person)
     .then((response) => response.data)
 }
 
-const deletePerson = (personId) => {
+const updatePerson = (person) => {
   return axios
-    .delete(`${url}/${personId}`, {})
+    .put(`${baseUrl}/${person.id}`, person)
     .then((response) => response.data)
 }
 
-export { getPersons, addPerson, deletePerson }
+const deletePerson = (id) => {
+  return axios.delete(`${baseUrl}/${id}`)
+}
+
+export default { getPersons, createPerson, updatePerson, deletePerson }
