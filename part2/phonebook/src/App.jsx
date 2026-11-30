@@ -3,14 +3,18 @@ import { useEffect, useState } from 'react'
 import personService from './services/persons'
 
 import Filter from './Filter'
+import Notification from './Notification'
 import PersonForm from './PersonForm'
 import Persons from './Persons'
+
+import './index.css'
 
 const App = () => {
   const [persons, setPersons] = useState([])
   const [nameFilter, setNameFilter] = useState('')
   const [newName, setNewName] = useState('')
   const [newNumber, setNewNumber] = useState('')
+  const [successMessage, setSuccessMessage] = useState('')
 
   useEffect(() => {
     personService
@@ -57,6 +61,10 @@ const App = () => {
             })
             setNewName('')
             setNewNumber('')
+            setSuccessMessage(`Number updated for ${updatedPerson.name}`)
+            setTimeout(() => {
+              setSuccessMessage(null)
+            }, 5000)
           })
       }
 
@@ -74,6 +82,10 @@ const App = () => {
         setPersons(persons.concat(person))
         setNewName('')
         setNewNumber('')
+        setSuccessMessage(`Added ${newPerson.name}`)
+        setTimeout(() => {
+          setSuccessMessage(null)
+        }, 5000)
       })
   }
 
@@ -104,6 +116,9 @@ const App = () => {
       />
       <h2>Numbers</h2>
       <Persons persons={filteredPersons} onDeleteClick={handleDeletePerson} />
+      {successMessage &&
+        <Notification message={successMessage} />
+      }
     </div>
   )
 }

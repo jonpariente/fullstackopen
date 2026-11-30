@@ -1,0 +1,11 @@
+.alert-success {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 16px;
+  margin: 16px;
+  color: #173b1d;
+  background-color: #d3eed8;
+  border: 1px solid #173b1d;
+}
