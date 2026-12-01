@@ -1,6 +1,6 @@
-const Notification = ({ message }) => {
+const Notification = ({ type, message }) => {
   return (
-    <div className="alert-success">
+    <div className={`alert theme-${type}`}>
       {message}
     </div>
   )

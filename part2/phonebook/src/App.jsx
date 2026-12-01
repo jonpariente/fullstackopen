@@ -15,7 +15,8 @@ const App = () => {
   const [newName, setNewName] = useState('')
   const [newNumber, setNewNumber] = useState('')
   const [successMessage, setSuccessMessage] = useState('')
-
+  const [errorMessage, setErrorMessage] = useState('')
+  
   useEffect(() => {
     personService
       .getPersons()
@@ -99,6 +100,12 @@ const App = () => {
         .then(() => {
           setPersons(persons.filter((person) => person.id !== personId))
         })
+        .catch((error) => {
+          setErrorMessage(`Information of ${personToDelete.name} has already been removed from the server`)
+          setTimeout(() => {
+            setErrorMessage('')
+          }, 5000)
+        })
     }
   }
 
@@ -117,7 +124,10 @@ const App = () => {
       <h2>Numbers</h2>
       <Persons persons={filteredPersons} onDeleteClick={handleDeletePerson} />
       {successMessage &&
-        <Notification message={successMessage} />
+        <Notification type="success" message={successMessage} />
+      }
+      {errorMessage &&
+        <Notification type="error" message={errorMessage} />
       }
     </div>
   )
