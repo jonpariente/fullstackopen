@@ -1,17 +1,22 @@
 import axios from "axios"
 import { useEffect, useState } from "react"
 
-const Countries = ({ countries }) => {
+const Countries = ({ countries, setSelectedCountry }) => {
   if (countries.length > 10) {
     return <div>Too many matches, specify another filter</div>
   }
-  
+
   if (countries.length === 1) {
-    return <Country key={countries[0].cca2} country={countries[0]} />
+    return <Country country={countries[0]} />
   }
 
   return countries.map((country) => {
-    return <div key={country.cca2}>{country.name.common}</div>
+    return (
+      <div key={country.cca2}>
+        {country.name.common}
+        <button type="button" onClick={() => setSelectedCountry(country)}>Show</button>
+      </div>
+    )
   })
 }
 
@@ -35,6 +40,7 @@ const Country = ({ country }) => {
 const App = () => {
   const [countries, setCountries] = useState([])
   const [searchTerm, setSearchTerm] = useState("")
+  const [selectedCountry, setSelectedCountry] = useState(null)
 
   useEffect(() => {
     axios
@@ -44,6 +50,7 @@ const App = () => {
 
   const handleChange = (event) => {
     setSearchTerm(event.target.value)
+    setSelectedCountry(null)
   }
 
   const matchingCountries = countries.filter((country) => 
@@ -53,7 +60,11 @@ const App = () => {
   return (
     <>
       <div>Find countries <input value={searchTerm} onChange={handleChange} /></div>
-      {searchTerm && <Countries countries={matchingCountries} />}
+      {searchTerm && (
+        selectedCountry
+          ? <Country country={selectedCountry} />
+          : <Countries countries={matchingCountries} setSelectedCountry={setSelectedCountry} />
+      )}
     </>
   )
 }
