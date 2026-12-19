@@ -1,20 +1,12 @@
 import axios from "axios"
 import { useEffect, useState } from "react"
 
-const Countries = ({ countries, setSelectedCountry }) => {
-  if (countries.length > 10) {
-    return <div>Too many matches, specify another filter</div>
-  }
-
-  if (countries.length === 1) {
-    return <Country country={countries[0]} />
-  }
-
+const Countries = ({ countries, onSelectCountry }) => {
   return countries.map((country) => {
     return (
       <div key={country.cca2}>
         {country.name.common}
-        <button type="button" onClick={() => setSelectedCountry(country)}>Show</button>
+        <button type="button" onClick={() => onSelectCountry(country)}>Show</button>
       </div>
     )
   })
@@ -33,6 +25,39 @@ const Country = ({ country }) => {
         })}
       </ul>
       <img src={country.flags.png} alt={country.flags.alt} />
+      <Weather country={country} />
+    </>
+  )
+}
+
+const Weather = ({ country }) => {
+  const [weather, setWeather] = useState(null)
+
+  useEffect(() => {
+    if (!country) return
+
+    const lat = country.capitalInfo?.latlng[0]
+    const lng = country.capitalInfo?.latlng[1]
+
+    if (lat === null || lng === null) return
+
+    const apiKey = import.meta.env.VITE_OPEN_WEATHER_API_KEY
+
+    axios
+      .get(`https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lng}&units=metric&appid=${apiKey}`)
+      .then((response) => setWeather(response.data))
+  }, [country])
+
+  if (!weather) return
+
+  return (
+    <>
+      {country.capital.map((capital) => <h2 key={capital}>Weather in {capital}</h2>)}
+      <div>Temperature {weather.main.temp} Celsius</div>
+      {weather.weather.map((weatherCondition) => {
+        return <img key={weatherCondition} src={`https://openweathermap.org/payload/api/media/file/${weatherCondition.icon}.png`} alt={weatherCondition.description} />
+      })}
+      <div>Wind: {weather.wind.speed} m/s</div>
     </>
   )
 }
@@ -48,22 +73,26 @@ const App = () => {
       .then((response) => setCountries(response.data))
   }, [])
 
-  const handleChange = (event) => {
+  const handleSearch = (event) => {
     setSearchTerm(event.target.value)
     setSelectedCountry(null)
   }
 
-  const matchingCountries = countries.filter((country) => 
+  const filteredCountries = countries.filter((country) => 
     country.name.common.toLowerCase().includes(searchTerm.toLowerCase())
   )
 
   return (
     <>
-      <div>Find countries <input value={searchTerm} onChange={handleChange} /></div>
+      <div>Find countries <input value={searchTerm} onChange={handleSearch} /></div>
       {searchTerm && (
         selectedCountry
           ? <Country country={selectedCountry} />
-          : <Countries countries={matchingCountries} setSelectedCountry={setSelectedCountry} />
+          : filteredCountries.length > 10
+            ? <div>Too many matches, specify another filter</div>
+            : filteredCountries.length === 1
+              ? <Country country={filteredCountries[0]} />
+              : <Countries countries={filteredCountries} onSelectCountry={setSelectedCountry} />
       )}
     </>
   )
