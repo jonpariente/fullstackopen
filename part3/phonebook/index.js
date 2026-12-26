@@ -39,6 +39,7 @@ const generateId = () => {
 }
 
 app.use(express.json())
+app.use(express.static('dist'))
 app.use(morgan(function (tokens, request, response) {
   return [
     tokens.method(request, response),
